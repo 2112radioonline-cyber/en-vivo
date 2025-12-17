@@ -1,0 +1,5 @@
+const CACHE_NAME = 'radio-eq5-v7';
+const urlsToCache = ['./', './index.html', './config.js', './manifest.json'];
+self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))); self.skipWaiting(); });
+self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(names => Promise.all(names.map(name => { if (name !== CACHE_NAME) return caches.delete(name); })))); self.clients.claim(); });
+self.addEventListener('fetch', event => { if (event.request.method !== 'GET') return; const url = new URL(event.request.url); if (url.pathname.endsWith('.mp3') || url.pathname.endsWith('/stream') || url.href.includes('get_info')) return; event.respondWith(caches.match(event.request).then(response => response || fetch(event.request))); });
